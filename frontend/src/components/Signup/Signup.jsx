@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { API_HOSTNAME } from '../../api';
 
 class Signup extends Component {
   constructor() {
@@ -58,7 +59,7 @@ class Signup extends Component {
         headers: {
           'Content-Type': 'application/json',
         },
-        url: process.env.REACT_APP_HOSTNAME + '/api/account/signup',
+        url: `${API_HOSTNAME}/api/account/signup`,
         data: bodyData,
       });
 

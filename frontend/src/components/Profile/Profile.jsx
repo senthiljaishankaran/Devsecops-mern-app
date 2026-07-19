@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import axios from 'axios';
+import { API_HOSTNAME } from '../../api';
 
 class Profile extends Component {
   constructor(props) {
@@ -27,7 +28,7 @@ class Profile extends Component {
         headers: {
           'auth-token': authToken
         },
-        url: process.env.REACT_APP_HOSTNAME + '/api/profile',
+        url: `${API_HOSTNAME}/api/profile`,
       });
 
       this.setState({

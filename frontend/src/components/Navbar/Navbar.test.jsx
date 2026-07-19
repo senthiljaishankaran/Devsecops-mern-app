@@ -1,26 +1,25 @@
-import { React } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import Navbar from './Navbar';
 
 describe('Navbar', () => {
   test('renders Navbar component', async () => {
     render(
-        <BrowserRouter>
-            <Navbar />
-        </BrowserRouter>
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
     );
 
     const navbarHeading = await screen.findByRole('link', { name: /mern starter/i });
-
     expect(navbarHeading).toBeTruthy();
   });
 
   test('has valid Navbar links', async () => {
     render(
-        <BrowserRouter>
-            <Navbar />
-        </BrowserRouter>
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
     );
 
     const homeLink = await screen.findByRole('link', { name: /home/i });
