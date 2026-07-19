@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import { API_HOSTNAME } from '../../api';
+import styles from './Profile.module.css';
 
 class Profile extends Component {
   constructor(props) {
@@ -37,7 +38,7 @@ class Profile extends Component {
       });
     } catch (error) {
       this.setState({
-          requestError: true
+        requestError: true
       });
     }
   }
@@ -46,23 +47,29 @@ class Profile extends Component {
     const isRequestError = this.state.requestError;
 
     return (
-      <div className="Profile">
-        <div className="uk-margin-top uk-animation-fade uk-padding">
-          <h3 className="uk-heading-divider">Profile</h3>
+      <div className={styles.page}>
+        <h3 className={styles.title}>Profile</h3>
 
-          {isRequestError ? (
-            <div data-uk-alert className="uk-alert-warning">
-              <span className="uk-icon uk-margin-small-right" data-uk-icon="icon: warning"></span>
-              An error occured while loading profile information. Please try again later.
-            </div>
-          ) : (
-            <ul className="uk-list uk-list-striped">
-            <li>Username: {this.state.user.name}</li>
-            <li>Email: {this.state.user.email}</li>
-            <li>Signup Date: {this.state.user.signupDate}</li>
-          </ul>)}
-
-        </div>
+        {isRequestError ? (
+          <div role="alert" className={styles.error}>
+            An error occured while loading profile information. Please try again later.
+          </div>
+        ) : (
+          <ul className={styles.list}>
+            <li className={styles.row}>
+              <span className={styles.label}>Username</span>
+              <span className={styles.value}>{this.state.user.name}</span>
+            </li>
+            <li className={styles.row}>
+              <span className={styles.label}>Email</span>
+              <span className={styles.value}>{this.state.user.email}</span>
+            </li>
+            <li className={styles.row}>
+              <span className={styles.label}>Signup Date</span>
+              <span className={styles.value}>{this.state.user.signupDate}</span>
+            </li>
+          </ul>
+        )}
       </div>
     );
   }

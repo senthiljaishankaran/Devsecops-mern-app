@@ -1,9 +1,18 @@
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import axios from 'axios';
+import { vi } from 'vitest';
 import Signup from './Signup';
 
+vi.mock('axios');
+
 describe('Signup', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   test('renders Signup component', async () => {
     render(
       <MemoryRouter>
@@ -33,5 +42,50 @@ describe('Signup', () => {
     expect(passwordInput[0]).toBeEnabled();
     expect(confirmPasswordInput).toBeEnabled();
     expect(signupButton).toBeEnabled();
+  });
+
+  test('shows client error when passwords do not match', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter>
+        <Signup />
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByPlaceholderText(/username/i), 'testuser');
+    await user.type(screen.getByPlaceholderText(/email/i), 'user@example.com');
+    await user.type(screen.getByPlaceholderText(/^password$/i), 'secret1');
+    await user.type(screen.getByPlaceholderText(/confirm password/i), 'secret2');
+    await user.click(screen.getByRole('button', { name: /sign up/i }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/passwords do not match/i);
+    expect(axios).not.toHaveBeenCalled();
+  });
+
+  test('shows API error message when signup fails', async () => {
+    const user = userEvent.setup();
+    axios.mockRejectedValueOnce({
+      response: {
+        status: 422,
+        data: { message: 'User with this email already exists.' },
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <Signup />
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByPlaceholderText(/username/i), 'testuser');
+    await user.type(screen.getByPlaceholderText(/email/i), 'user@example.com');
+    await user.type(screen.getByPlaceholderText(/^password$/i), 'secret1');
+    await user.type(screen.getByPlaceholderText(/confirm password/i), 'secret1');
+    await user.click(screen.getByRole('button', { name: /sign up/i }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('User with this email already exists.');
   });
 });

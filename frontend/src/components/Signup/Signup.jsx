@@ -1,57 +1,58 @@
-import React, { Component } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { API_HOSTNAME } from '../../api';
+import { getApiErrorMessage } from '../../utils/apiError';
+import styles from '../../styles/AuthLayout.module.css';
 
-class Signup extends Component {
-  constructor() {
-    super();
-    this.state = {
-      username: '',
-      email: '',
-      password: '',
-      confirmedPassword: '',
-      formPasswordError: false,
-      formError: false,
-      formSuccess: false,
-    };
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const REQUEST_TIMEOUT_MS = 10000;
 
-    this.handleInputChange = this.handleInputChange.bind(this);
-    this.handleSubmit = this.handleSubmit.bind(this);
-  }
+const Signup = () => {
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmedPassword, setConfirmedPassword] = useState('');
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  handleInputChange(event) {
-    const target = event.target;
-    const value = target.value;
-    const name = target.name;
+  const validate = () => {
+    if (!username.trim() || !email.trim() || !password || !confirmedPassword) {
+      return 'All fields are required.';
+    }
 
-    this.setState({
-      [name]: value,
-    });
-  }
+    if (username.trim().length < 6) {
+      return 'Username must be at least 6 characters.';
+    }
 
-  async handleSubmit(event) {
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      return 'Please enter a valid email address.';
+    }
+
+    if (password.length < 6) {
+      return 'Password must be at least 6 characters.';
+    }
+
+    if (password !== confirmedPassword) {
+      return 'Your passwords do not match. Please enter the same password in both fields.';
+    }
+
+    return null;
+  };
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setError(null);
+    setSuccess(null);
 
-    if (this.state.password !== this.state.confirmedPassword) {
-      this.setState({
-        formPasswordError: true,
-      });
-
+    const validationError = validate();
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    this.setState({
-      formError: false,
-      formSuccess: false,
-      formPasswordError: false,
-    });
-
-    const bodyData = {
-      name: this.state.username,
-      email: this.state.email,
-      password: this.state.password
-    };
+    setIsSubmitting(true);
 
     try {
       const response = await axios({
@@ -60,143 +61,109 @@ class Signup extends Component {
           'Content-Type': 'application/json',
         },
         url: `${API_HOSTNAME}/api/account/signup`,
-        data: bodyData,
+        data: {
+          name: username.trim(),
+          email: email.trim(),
+          password,
+        },
+        timeout: REQUEST_TIMEOUT_MS,
       });
 
       if (response.status === 200) {
-        this.setState({
-          username: '',
-          email: '',
-          password: '',
-          confirmedPassword: '',
-          formSuccess: true
-        });
+        setUsername('');
+        setEmail('');
+        setPassword('');
+        setConfirmedPassword('');
+        setSuccess(
+          'Congratulations, you have registered in our portal! You can now log in using the credentials from signup.'
+        );
       } else {
-        this.setState({
-          formError: true,
-        });
+        setError('An error occurred during signup. Please try again.');
       }
-    } catch (error) {
-      this.setState({
-        formError: true,
-      });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'An error occurred during signup. Please try again.'));
+    } finally {
+      setIsSubmitting(false);
     }
-  }
+  };
 
-  render() {
-    const isFormPasswordError = this.state.formPasswordError;
-    const isFormError = this.state.formError;
-    const isFormSuccess = this.state.formSuccess;
+  return (
+    <div className={styles.page}>
+      <div className={styles.panel}>
+        <h1 className={styles.title}>Welcome!</h1>
 
-    return (
-      <div className="Signup">
-        <div className="uk-section uk-width-1-1 uk-section-muted uk-flex uk-flex-middle uk-animation-fade" data-uk-height-viewport>
-          <div className="uk-container">
-            <div className="uk-grid-margin uk-grid uk-grid-stack" data-uk-grid>
-              <div className="uk-margin uk-width-large uk-margin-auto uk-card uk-card-default uk-card-body uk-box-shadow-large">
-                <h3 className="uk-card-title uk-text-center">Welcome!</h3>
-
-                {isFormPasswordError ? (
-                  <div data-uk-alert className="uk-alert-warning">
-                    <span className="uk-icon uk-margin-small-right" data-uk-icon="icon: warning"></span>
-                    Your passwords do not match. Please enter two matching passwords in 
-                    `&quot;`Password`&quot;` and `&quot;`Confirm Password`&quot;` fields.
-                  </div>
-                ) : null}
-
-                {isFormError ? (
-                  <div data-uk-alert className="uk-alert-warning">
-                    <span
-                      className="uk-icon uk-margin-small-right"
-                      data-uk-icon="icon: warning">
-                    </span>
-                    An error occurred during signup. Please provide a
-                    different email or password or try again later.
-                  </div>
-                ) : null}
-
-                {isFormSuccess ? (
-                  <div data-uk-alert className="uk-alert-success">
-                    <span
-                      className="uk-icon uk-margin-small-right"
-                      data-uk-icon="icon: happy">
-                    </span>
-                    Congratulations, you have registered in our portal! You
-                    can now log in using credentials used in signup.
-                    <span style={{ marginLeft: '5px' }}>
-                      <Link to="/login">Go to Login.</Link>
-                    </span>
-                  </div>
-                ) : null}
-
-                <form onSubmit={this.handleSubmit}>
-                  <div className="uk-margin">
-                    <div className="uk-inline uk-width-1-1">
-                      <span className="uk-form-icon" uk-icon="icon: user"></span>
-                      <input
-                        className="uk-input uk-form-large"
-                        placeholder="Username"
-                        type="text"
-                        name="username"
-                        value={this.state.username}
-                        onChange={this.handleInputChange} />
-                    </div>
-                  </div>
-
-                  <div className="uk-margin">
-                    <div className="uk-inline uk-width-1-1">
-                      <span className="uk-form-icon" uk-icon="icon: mail"></span>
-                      <input
-                        className="uk-input uk-form-large"
-                        placeholder="Email"
-                        type="text"
-                        name="email"
-                        value={this.state.email}
-                        onChange={this.handleInputChange} />
-                    </div>
-                  </div>
-                  <div className="uk-margin">
-                    <div className="uk-inline uk-width-1-1">
-                      <span className="uk-form-icon" uk-icon="icon: lock"></span>
-                      <input
-                        className="uk-input uk-form-large"
-                        placeholder="Password"
-                        type="password"
-                        name="password"
-                        value={this.state.password}
-                        onChange={this.handleInputChange} />
-                    </div>
-                  </div>
-                  <div className="uk-margin">
-                    <div className="uk-inline uk-width-1-1">
-                      <span className="uk-form-icon" uk-icon="icon: lock"></span>
-                      <input
-                        className="uk-input uk-form-large"
-                        placeholder="Confirm Password"
-                        type="password"
-                        name="confirmedPassword"
-                        value={this.state.confirmedPassword}
-                        onChange={this.handleInputChange} />
-                    </div>
-                  </div>
-                  <div className="uk-margin">
-                    <input
-                      type="submit"
-                      value="Sign Up"
-                      className="uk-button uk-button-primary uk-button-large uk-width-1-1" />
-                  </div>
-                  <div className="uk-text-small uk-text-center">
-                    <span style={{ marginRight: '5px' }}>Already have an account?</span>
-                    <Link to="/login">Login here</Link>
-                  </div>
-                </form>
-              </div>
-            </div>
+        {error ? (
+          <div role="alert" className={styles.alertError}>
+            {error}
           </div>
-        </div>
+        ) : null}
+
+        {success ? (
+          <div role="status" className={styles.alertSuccess}>
+            {success}{' '}
+            <Link to="/login">Go to Login.</Link>
+          </div>
+        ) : null}
+
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          <div className={styles.field}>
+            <input
+              className={styles.input}
+              placeholder="Username"
+              type="text"
+              name="username"
+              autoComplete="username"
+              value={username}
+              disabled={isSubmitting}
+              onChange={(event) => setUsername(event.target.value)}
+            />
+          </div>
+          <div className={styles.field}>
+            <input
+              className={styles.input}
+              placeholder="Email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={email}
+              disabled={isSubmitting}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </div>
+          <div className={styles.field}>
+            <input
+              className={styles.input}
+              placeholder="Password"
+              type="password"
+              name="password"
+              autoComplete="new-password"
+              value={password}
+              disabled={isSubmitting}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </div>
+          <div className={styles.field}>
+            <input
+              className={styles.input}
+              placeholder="Confirm Password"
+              type="password"
+              name="confirmedPassword"
+              autoComplete="new-password"
+              value={confirmedPassword}
+              disabled={isSubmitting}
+              onChange={(event) => setConfirmedPassword(event.target.value)}
+            />
+          </div>
+          <button type="submit" className={styles.submit} disabled={isSubmitting}>
+            {isSubmitting ? 'Signing up…' : 'Sign Up'}
+          </button>
+          <p className={styles.footer}>
+            Already have an account? <Link to="/login">Login here</Link>
+          </p>
+        </form>
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
 
 export default Signup;
