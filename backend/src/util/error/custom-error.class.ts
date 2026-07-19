@@ -1,13 +1,13 @@
 class CustomError extends Error {
   status: number;
-  message: string;
-  stack: any;
 
   constructor (status: number, message: string, stack?: string) {
-    super();
+    super(message);
+    this.name = 'CustomError';
     this.status = status;
-    this.message = message;
-    this.stack = stack || null;
+    if (stack) {
+      this.stack = stack;
+    }
   }
 }
 

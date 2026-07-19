@@ -1,35 +1,24 @@
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-// setup in-memory database
-const mongod = new MongoMemoryServer();
+let mongod: MongoMemoryServer;
 
-// connect to the in-memory database
 const dbConnect = async () => {
-  const uri: string = await mongod.getUri();
-
-  const mongooseOpts: object = {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-  };
-
-  await mongoose.connect(uri, mongooseOpts);
+  mongod = await MongoMemoryServer.create();
+  await mongoose.connect(mongod.getUri());
 };
 
-// drop the in-memory database, close connection and stop
 const dbClose = async () => {
   await mongoose.connection.dropDatabase();
   await mongoose.connection.close();
   await mongod.stop();
 };
 
-// Clear the in-memory database
 const dbClear = async () => {
   const collections = mongoose.connection.collections;
 
-  for (const key in collections) {
-    const collection = collections[key];
-    await collection.deleteMany({});
+  for (const key of Object.keys(collections)) {
+    await collections[key].deleteMany({});
   }
 };
 

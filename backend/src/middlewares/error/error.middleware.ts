@@ -2,17 +2,16 @@ import { Request, Response, NextFunction } from 'express';
 import { CustomError } from '../../util/error/custom-error.class';
 
 const errorHandlerMiddleware = (error: CustomError | Error, req: Request, res: Response, next: NextFunction) => {
-  // For already sent headers, we want to redirect error handling to the built-in handler
   if (res.headersSent) {
-    return;
+    return next(error);
   }
+
   if (error.stack) {
     console.error(error.stack);
   }
 
-  // Build default error data
-  let status: number = 500;
-  let message: string = 'Internal Server Error';
+  let status = 500;
+  let message = 'Internal Server Error';
 
   if (error instanceof CustomError) {
     status = error.status;
@@ -20,7 +19,7 @@ const errorHandlerMiddleware = (error: CustomError | Error, req: Request, res: R
   }
 
   res.status(status).send({
-    message: message
+    message
   });
 };
 

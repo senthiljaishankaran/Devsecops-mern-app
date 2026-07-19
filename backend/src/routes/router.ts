@@ -7,9 +7,8 @@ import { validateToken } from '../middlewares/validate-token/validate-token.midd
 
 const router = express.Router();
 
-// Define routing
-router.use('/profile', validateToken, getProfile);
-router.use('/account/login', login);
-router.use('/account/signup', signup);
+router.get('/profile', validateToken, getProfile);
+router.post('/account/login', login);
+router.post('/account/signup', signup);
 
 export { router };

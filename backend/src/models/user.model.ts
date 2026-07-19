@@ -1,30 +1,23 @@
-import mongoose, { Schema, Document } from 'mongoose';
-
-export interface IUser extends Document {
-  name: string;
-  email: string;
-  password: string;
-  signupDate: Date;
-}
+import mongoose, { Schema, InferSchemaType } from 'mongoose';
 
 const userSchema = new Schema({
   name: {
     type: String,
     required: true,
-    min: 6,
-    max: 255
+    minlength: 6,
+    maxlength: 255
   },
   email: {
     type: String,
     required: true,
-    min: 6,
-    max: 255
+    minlength: 6,
+    maxlength: 255
   },
   password: {
     type: String,
     required: true,
-    max: 1024,
-    min: 6
+    minlength: 6,
+    maxlength: 1024
   },
   signupDate: {
     type: Date,
@@ -32,5 +25,7 @@ const userSchema = new Schema({
   }
 });
 
-const User = mongoose.model<IUser>('User', userSchema);
+export type IUser = InferSchemaType<typeof userSchema>;
+
+const User = mongoose.model('User', userSchema);
 export { User };
