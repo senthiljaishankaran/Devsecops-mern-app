@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: mongo
-        image: mongo:4.2
+        image: mongo:7.0
         args:
           - --bind_ip
           - 0.0.0.0

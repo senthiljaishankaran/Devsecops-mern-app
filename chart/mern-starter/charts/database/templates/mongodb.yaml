@@ -13,7 +13,7 @@ spec:
         app: mern-mongo
     spec:
       containers:
-        - image: mongo
+        - image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
           env:
           - name: MONGO_INITDB_DATABASE
             value: mern-mongo

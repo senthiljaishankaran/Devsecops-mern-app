@@ -3,12 +3,12 @@ kind: Deployment
 metadata:
   name: mern-frontend
 spec:
-  replicas: {{ .Values.replicaCount }} 
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: mern-frontend 
+      app: mern-frontend
   template:
-    metadata: 
+    metadata:
       labels:
         app: mern-frontend
     spec:
@@ -20,7 +20,7 @@ spec:
         - name: http
           containerPort: 3000
         env:
-        - name: BACKEND_URI
+        - name: VITE_API_HOSTNAME
           valueFrom:
             configMapKeyRef:
               name: {{ .Release.Name }}-{{ .Chart.Name }}-config

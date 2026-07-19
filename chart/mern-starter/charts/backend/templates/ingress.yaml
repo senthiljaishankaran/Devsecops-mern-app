@@ -1,5 +1,5 @@
 {{- if .Values.ingress.enabled }}
-apiVersion: extensions/v1beta1
+apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: mern-backend-ingress
@@ -9,7 +9,10 @@ spec:
     http:
       paths:
       - path: /
+        pathType: Prefix
         backend:
-          serviceName: mern-backend-svc
-          servicePort: 3002
+          service:
+            name: mern-backend-svc
+            port:
+              number: 3002
 {{- end }}

@@ -1,6 +1,9 @@
 secret:
   mongodb_username: ""
   mongodb_password: ""
+image:
+  repository: mongo
+  tag: "7.0"
 service:
   type: LoadBalancer
   port: 27017

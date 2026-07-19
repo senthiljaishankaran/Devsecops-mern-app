@@ -6,7 +6,7 @@ spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: mern-backend 
+      app: mern-backend
   template:
     metadata:
       labels:
@@ -20,8 +20,15 @@ spec:
         - name: http
           containerPort: 3002
         env:
-        - name: MONGODB_URI
+        - name: ENVIRONMENT
+          value: {{ .Values.env.environment | default "dev" | quote }}
+        - name: DB_CONNECT
           valueFrom:
             secretKeyRef:
               name: mern-backend-secret
-              key: mongodb-uri
+              key: db-connect
+        - name: TOKEN_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: mern-backend-secret
+              key: token-secret
