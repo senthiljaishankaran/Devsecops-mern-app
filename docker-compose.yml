@@ -1,12 +1,16 @@
-version: "3"
 services:
     mern-mongo:
         container_name: mern-mongo
-        image: mongo
+        image: mongo:7.0
         volumes:
-          - ./data:/data/db
+          - mern-mongo-data:/data/db
         ports:
           - '27017:27017'
+        healthcheck:
+          test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+          interval: 10s
+          timeout: 5s
+          retries: 5
     mern-frontend:
         container_name: mern-frontend
         image: mern-frontend:1.0
@@ -14,10 +18,22 @@ services:
         build: ./frontend
         ports:
           - "3000:3000"
+        environment:
+          - VITE_API_HOSTNAME=http://localhost:3002
     mern-backend:
         container_name: mern-backend
         image: mern-backend:1.0
         restart: always
         build: ./backend
+        depends_on:
+          mern-mongo:
+            condition: service_healthy
         ports:
           - "3002:3002"
+        environment:
+          - ENVIRONMENT=dev
+          - DB_CONNECT=mongodb://mern-mongo:27017/mern-mongo
+          - TOKEN_SECRET=abcdefg
+
+volumes:
+    mern-mongo-data:
