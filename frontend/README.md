@@ -1,5 +1,5 @@
-# MERN-Frontend
-Frontend for MERN Stack Starter App (Mongo, Express, React, Node)
+# Cloud Scaffold Frontend
+Frontend for Cloud Scaffold
 
 ## Want to run the whole project (Backend + Frontend + MongoDB)?
 Navigate to an upper folder or follow [this link](../README).

@@ -11,7 +11,7 @@ describe('Navbar', () => {
       </MemoryRouter>
     );
 
-    const navbarHeading = await screen.findByRole('link', { name: /mern starter/i });
+    const navbarHeading = await screen.findByRole('link', { name: /cloud scaffold/i });
     expect(navbarHeading).toBeTruthy();
   });
 

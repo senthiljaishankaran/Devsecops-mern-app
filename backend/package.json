@@ -1,7 +1,7 @@
 {
   "name": "backend-app",
   "version": "1.0.0",
-  "description": "MERN Stack Starter App (Mongo, Express, React, Node)",
+  "description": "Cloud Scaffold — full-stack cloud-native application scaffold (Mongo, Express, React, Node)",
   "engines": {
     "node": ">=24"
   },

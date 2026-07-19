@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: mern-mongo-pv
+  name: cloud-scaffold-mongo-pv
   labels:
     type: local
 spec:

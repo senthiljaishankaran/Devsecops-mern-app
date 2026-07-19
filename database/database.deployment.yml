@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mern-mongo
+  name: cloud-scaffold-mongo
 spec:
   selector:
     matchLabels:
-      app: mern-mongo
+      app: cloud-scaffold-mongo
   replicas: 1
   template:
     metadata:
       labels:
-        app: mern-mongo
+        app: cloud-scaffold-mongo
     spec:
       containers:
       - name: mongo

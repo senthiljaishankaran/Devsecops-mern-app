@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mern-backend
+  name: cloud-scaffold-backend
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: mern-backend
+      app: cloud-scaffold-backend
   template:
     metadata:
       labels:
-        app: mern-backend
+        app: cloud-scaffold-backend
     spec:
       containers:
       - image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
         imagePullPolicy: Never
-        name: mern-backend
+        name: cloud-scaffold-backend
         ports:
         - name: http
           containerPort: 3002
@@ -25,10 +25,10 @@ spec:
         - name: DB_CONNECT
           valueFrom:
             secretKeyRef:
-              name: mern-backend-secret
+              name: cloud-scaffold-backend-secret
               key: db-connect
         - name: TOKEN_SECRET
           valueFrom:
             secretKeyRef:
-              name: mern-backend-secret
+              name: cloud-scaffold-backend-secret
               key: token-secret

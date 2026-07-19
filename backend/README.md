@@ -1,5 +1,5 @@
-# MERN-Backend
-Backend for MERN Stack Starter App (Mongo, Express, React, Node)
+# Cloud Scaffold Backend
+Backend for Cloud Scaffold
 
 ## Want to run the whole project (Backend + Frontend + MongoDB)?
 Navigate to an upper folder or follow [this link](../README).
@@ -16,9 +16,9 @@ This will install all required packages defined in `package.json` file.
 
 4. Run `npm start`
 
-> Note: If you are running the MERN application using `docker-compose`, the `.env` file will be automatically created as a copy of the `.env.template` file, which default values are configured to work correctly together.
+> Note: If you are running the Cloud Scaffold application using `docker-compose`, the `.env` file will be automatically created as a copy of the `.env.template` file, which default values are configured to work correctly together.
 
-> Note: if you are not running the MERN application using `docker-compose`, as described in the [root folder](../README), make sure you have MongoDB running locally on as a web instance. Example configuration of cloud MongoDB can be found in the paragraph below.
+> Note: if you are not running the Cloud Scaffold application using `docker-compose`, as described in the [root folder](../README), make sure you have MongoDB running locally on as a web instance. Example configuration of cloud MongoDB can be found in the paragraph below.
 
 ## How to set up your MongoDB
 You can choose from various options - from your local DB to cloud one. Here is a short instruction of creating a free cloud cluster:

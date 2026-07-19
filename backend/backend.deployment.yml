@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mern-backend
+  name: cloud-scaffold-backend
   labels:
-    app: mern-backend
+    app: cloud-scaffold-backend
 spec:
   selector:
     matchLabels:
-      app: mern-backend
+      app: cloud-scaffold-backend
   replicas: 1
   template:
     metadata:
       labels:
-        app: mern-backend
+        app: cloud-scaffold-backend
     spec:
       containers:
-      - name: mern-backend
-        image: mern-backend:1.0
+      - name: cloud-scaffold-backend
+        image: cloud-scaffold-backend:1.0
         imagePullPolicy: Never
         resources:
           limits:
@@ -30,12 +30,12 @@ spec:
         - name: DB_CONNECT
           valueFrom:
             secretKeyRef:
-              name: mern-backend-secret
+              name: cloud-scaffold-backend-secret
               key: db_connect
         - name: TOKEN_SECRET
           valueFrom:
             secretKeyRef:
-              name: mern-backend-secret
+              name: cloud-scaffold-backend-secret
               key: token_secret
         - name: CORS_ORIGIN
           value: "http://localhost:3000"

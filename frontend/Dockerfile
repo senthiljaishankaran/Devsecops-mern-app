@@ -1,6 +1,6 @@
 FROM node:24
 
-WORKDIR /usr/src/mern-frontend-app
+WORKDIR /usr/src/cloud-scaffold-frontend
 
 COPY package.json package-lock.json ./
 
@@ -10,7 +10,7 @@ ARG NPM_STRICT_SSL=true
 RUN npm ci --no-audit --no-fund --strict-ssl=${NPM_STRICT_SSL}
 
 COPY . .
-RUN chown -R node:node /usr/src/mern-frontend-app
+RUN chown -R node:node /usr/src/cloud-scaffold-frontend
 USER node
 
 EXPOSE 3000

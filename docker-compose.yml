@@ -1,9 +1,9 @@
 services:
-    mern-mongo:
-        container_name: mern-mongo
+    cloud-scaffold-mongo:
+        container_name: cloud-scaffold-mongo
         image: mongo:7.0
         volumes:
-          - mern-mongo-data:/data/db
+          - cloud-scaffold-mongo-data:/data/db
         # Not published to the host — reach Mongo only from the Docker network.
         expose:
           - "27017"
@@ -12,9 +12,9 @@ services:
           interval: 10s
           timeout: 5s
           retries: 5
-    mern-frontend:
-        container_name: mern-frontend
-        image: mern-frontend:1.0
+    cloud-scaffold-frontend:
+        container_name: cloud-scaffold-frontend
+        image: cloud-scaffold-frontend:1.0
         restart: always
         build:
           context: ./frontend
@@ -25,28 +25,28 @@ services:
           - "3000:3000"
         environment:
           VITE_API_HOSTNAME: ""
-          VITE_API_PROXY_TARGET: http://mern-backend:3002
+          VITE_API_PROXY_TARGET: http://cloud-scaffold-backend:3002
         depends_on:
-          - mern-backend
-    mern-backend:
-        container_name: mern-backend
-        image: mern-backend:1.0
+          - cloud-scaffold-backend
+    cloud-scaffold-backend:
+        container_name: cloud-scaffold-backend
+        image: cloud-scaffold-backend:1.0
         restart: always
         build:
           context: ./backend
           args:
             NPM_STRICT_SSL: "false"
         depends_on:
-          mern-mongo:
+          cloud-scaffold-mongo:
             condition: service_healthy
         expose:
           - "3002"
         environment:
           ENVIRONMENT: dev
-          DB_CONNECT: mongodb://mern-mongo:27017/mern-mongo
+          DB_CONNECT: mongodb://cloud-scaffold-mongo:27017/cloud-scaffold-mongo
           CORS_ORIGIN: http://localhost:3000
           # Override in a local .env / secret store for anything beyond local demos.
           TOKEN_SECRET: ${TOKEN_SECRET:-local-dev-only-change-me-use-openssl-rand-hex-32}
 
 volumes:
-    mern-mongo-data:
+    cloud-scaffold-mongo-data:

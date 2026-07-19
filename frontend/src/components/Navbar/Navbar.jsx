@@ -15,7 +15,7 @@ const Navbar = () => {
     <header className={styles.bar}>
       <div className={styles.left}>
         <Link to="/" className={styles.brand}>
-          MERN Starter
+          Cloud Scaffold
         </Link>
         <nav className={styles.nav} aria-label="Main">
           <Link to="/dashboard" className={styles.link}>

@@ -1,10 +1,10 @@
 secret:
-  db_connect: "mongodb://mern-mongo:27017/mern-mongo"
+  db_connect: "mongodb://cloud-scaffold-mongo:27017/cloud-scaffold-mongo"
   token_secret: "local-dev-only-change-me-use-openssl-rand-hex-32"
 env:
   environment: dev
 image:
-  repository: mern-backend
+  repository: cloud-scaffold-backend
   tag: "1.0"
 replicaCount: 1
 service:

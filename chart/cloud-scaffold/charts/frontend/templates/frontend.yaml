@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mern-frontend
+  name: cloud-scaffold-frontend
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: mern-frontend
+      app: cloud-scaffold-frontend
   template:
     metadata:
       labels:
-        app: mern-frontend
+        app: cloud-scaffold-frontend
     spec:
       containers:
       - image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
         imagePullPolicy: Never
-        name: mern-frontend
+        name: cloud-scaffold-frontend
         ports:
         - name: http
           containerPort: 3000

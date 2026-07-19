@@ -1,40 +1,40 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mern-mongo
+  name: cloud-scaffold-mongo
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: mern-mongo
+      app: cloud-scaffold-mongo
   template:
     metadata:
       labels:
-        app: mern-mongo
+        app: cloud-scaffold-mongo
     spec:
       containers:
         - image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
           env:
           - name: MONGO_INITDB_DATABASE
-            value: mern-mongo
+            value: cloud-scaffold-mongo
           - name: MONGO_INITDB_ROOT_USERNAME
             valueFrom:
               secretKeyRef:
-                name: mern-mongo-secret
+                name: cloud-scaffold-mongo-secret
                 key: mongodb-username
           - name: MONGO_INITDB_ROOT_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: mern-mongo-secret
+                name: cloud-scaffold-mongo-secret
                 key: mongodb-password
-          name: mern-mongo
+          name: cloud-scaffold-mongo
           ports:
             - name: mongodb
               containerPort: 27017
           volumeMounts:
-            - name: mern-mongo-volume
+            - name: cloud-scaffold-mongo-volume
               mountPath: /data/db
       volumes:
-        - name: mern-mongo-volume
+        - name: cloud-scaffold-mongo-volume
           persistentVolumeClaim:
-            claimName: mern-mongo-pvc
+            claimName: cloud-scaffold-mongo-pvc

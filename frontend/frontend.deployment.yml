@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mern-frontend
+  name: cloud-scaffold-frontend
   labels:
-    app: mern-frontend
+    app: cloud-scaffold-frontend
 spec:
   selector:
     matchLabels:
-      app: mern-frontend
+      app: cloud-scaffold-frontend
   replicas: 1
   template:
     metadata:
       labels:
-        app: mern-frontend
+        app: cloud-scaffold-frontend
     spec:
       containers:
-      - name: mern-frontend
-        image: mern-frontend:1.0
+      - name: cloud-scaffold-frontend
+        image: cloud-scaffold-frontend:1.0
         imagePullPolicy: Never
         resources:
           limits:
