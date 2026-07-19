@@ -19,4 +19,13 @@ const loginValidation = (data: unknown) => {
   return schema.validate(data);
 };
 
-export { signupValidation, loginValidation };
+const updateProfileValidation = (data: unknown) => {
+  const schema = Joi.object({
+    name: Joi.string().min(6).max(255).required(),
+    email: Joi.string().min(6).max(255).required().email()
+  });
+
+  return schema.validate(data);
+};
+
+export { signupValidation, loginValidation, updateProfileValidation };
