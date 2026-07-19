@@ -56,7 +56,7 @@ describe('Login', () => {
     );
 
     await user.type(screen.getByPlaceholderText(/email/i), 'user@example.com');
-    await user.type(screen.getByPlaceholderText(/password/i), 'secret1');
+    await user.type(screen.getByPlaceholderText(/password/i), 'secret12');
     await user.click(screen.getByRole('button', { name: /login/i }));
 
     const alert = await screen.findByRole('alert');

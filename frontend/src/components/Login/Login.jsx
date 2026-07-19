@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { API_HOSTNAME } from '../../api';
 import { getApiErrorMessage } from '../../utils/apiError';
+import { hasValidAuthSession, setAuthToken } from '../../utils/auth';
 import styles from '../../styles/AuthLayout.module.css';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -16,13 +17,8 @@ const Login = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    try {
-      const authToken = localStorage.getItem('auth_token');
-      if (authToken) {
-        navigate('/dashboard');
-      }
-    } catch (err) {
-      console.error(err);
+    if (hasValidAuthSession()) {
+      navigate('/dashboard');
     }
   }, [navigate]);
 
@@ -35,8 +31,8 @@ const Login = () => {
       return 'Please enter a valid email address.';
     }
 
-    if (password.length < 6) {
-      return 'Password must be at least 6 characters.';
+    if (password.length < 8) {
+      return 'Password must be at least 8 characters.';
     }
 
     return null;
@@ -73,7 +69,7 @@ const Login = () => {
       if (response.status === 200 && authToken) {
         setEmail('');
         setPassword('');
-        localStorage.setItem('auth_token', authToken);
+        setAuthToken(authToken);
         navigate('/dashboard');
       } else {
         setError('Unable to log in. Please try again.');

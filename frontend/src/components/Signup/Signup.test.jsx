@@ -55,8 +55,8 @@ describe('Signup', () => {
 
     await user.type(screen.getByPlaceholderText(/username/i), 'testuser');
     await user.type(screen.getByPlaceholderText(/email/i), 'user@example.com');
-    await user.type(screen.getByPlaceholderText(/^password$/i), 'secret1');
-    await user.type(screen.getByPlaceholderText(/confirm password/i), 'secret2');
+    await user.type(screen.getByPlaceholderText(/^password$/i), 'secret12');
+    await user.type(screen.getByPlaceholderText(/confirm password/i), 'secret99');
     await user.click(screen.getByRole('button', { name: /sign up/i }));
 
     const alert = await screen.findByRole('alert');
@@ -81,8 +81,8 @@ describe('Signup', () => {
 
     await user.type(screen.getByPlaceholderText(/username/i), 'testuser');
     await user.type(screen.getByPlaceholderText(/email/i), 'user@example.com');
-    await user.type(screen.getByPlaceholderText(/^password$/i), 'secret1');
-    await user.type(screen.getByPlaceholderText(/confirm password/i), 'secret1');
+    await user.type(screen.getByPlaceholderText(/^password$/i), 'secret12');
+    await user.type(screen.getByPlaceholderText(/confirm password/i), 'secret12');
     await user.click(screen.getByRole('button', { name: /sign up/i }));
 
     const alert = await screen.findByRole('alert');

@@ -8,6 +8,9 @@ const signupTests = () => {
       .post('/api/account/signup')
       .send({})
       .expect(422)
+      .expect({
+        message: 'Invalid signup data. Check name, email, and password.'
+      })
       .end(done);
   });
 
@@ -21,7 +24,7 @@ const signupTests = () => {
       })
       .expect(422)
       .expect({
-        message: '"name" is not allowed to be empty'
+        message: 'Invalid signup data. Check name, email, and password.'
       })
       .end(done);
   });
@@ -36,7 +39,7 @@ const signupTests = () => {
       })
       .expect(422)
       .expect({
-        message: '"email" is not allowed to be empty'
+        message: 'Invalid signup data. Check name, email, and password.'
       })
       .end(done);
   });
@@ -51,7 +54,7 @@ const signupTests = () => {
       })
       .expect(422)
       .expect({
-        message: '"password" is not allowed to be empty'
+        message: 'Invalid signup data. Check name, email, and password.'
       })
       .end(done);
   });
@@ -70,7 +73,7 @@ const signupTests = () => {
       .send(testUser)
       .expect(422)
       .expect({
-        message: 'User with this email already exists.'
+        message: 'Unable to create account with the provided details.'
       })
       .end(done);
   });

@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { clearAuthToken } from '../../utils/auth';
 import styles from './Navbar.module.css';
 
 const Navbar = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem('auth_token');
+    clearAuthToken();
     navigate('/login');
   };
 

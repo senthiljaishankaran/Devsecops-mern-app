@@ -11,11 +11,11 @@ import Signup from './components/Signup/Signup';
 import Navbar from './components/Navbar/Navbar';
 import Dashboard from './components/Dashboard/Dashboard';
 import Profile from './components/Profile/Profile';
-
-const isAuthenticated = () => Boolean(localStorage.getItem('auth_token'));
+import { clearAuthToken, hasValidAuthSession } from './utils/auth';
 
 const PrivateLayout = () => {
-  if (!isAuthenticated()) {
+  if (!hasValidAuthSession()) {
+    clearAuthToken();
     return <Navigate to="/login" replace />;
   }
 

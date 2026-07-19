@@ -5,20 +5,18 @@ import { signupValidation } from '../../validation/fields.validation';
 import { User } from '../../models/user.model';
 import { CustomError } from '../../util/error/custom-error.class';
 
+const isDuplicateKeyError = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  (error as { code: number }).code === 11000;
+
 const signup = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const validation = signupValidation(req.body);
 
     if (validation.error) {
-      throw new CustomError(422, validation.error.details[0].message);
-    }
-
-    const emailExist = await User.findOne({
-      email: req.body.email
-    });
-
-    if (emailExist) {
-      throw new CustomError(422, 'User with this email already exists.');
+      throw new CustomError(422, 'Invalid signup data. Check name, email, and password.');
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -35,6 +33,10 @@ const signup = async (req: Request, res: Response, next: NextFunction) => {
       message: 'New user was successfully created.'
     });
   } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      return next(new CustomError(422, 'Unable to create account with the provided details.'));
+    }
+
     next(error);
   }
 };

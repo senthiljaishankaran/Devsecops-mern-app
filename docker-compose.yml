@@ -4,8 +4,9 @@ services:
         image: mongo:7.0
         volumes:
           - mern-mongo-data:/data/db
-        ports:
-          - '27017:27017'
+        # Not published to the host — reach Mongo only from the Docker network.
+        expose:
+          - "27017"
         healthcheck:
           test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
           interval: 10s
@@ -15,7 +16,11 @@ services:
         container_name: mern-frontend
         image: mern-frontend:1.0
         restart: always
-        build: ./frontend
+        build:
+          context: ./frontend
+          args:
+            # Set to "true" when your network does not intercept TLS.
+            NPM_STRICT_SSL: "false"
         ports:
           - "3000:3000"
         environment:
@@ -27,18 +32,21 @@ services:
         container_name: mern-backend
         image: mern-backend:1.0
         restart: always
-        build: ./backend
+        build:
+          context: ./backend
+          args:
+            NPM_STRICT_SSL: "false"
         depends_on:
           mern-mongo:
             condition: service_healthy
-        # Reachable on the Docker network as mern-backend:3002.
-        # The frontend Vite proxy forwards browser /api calls there.
         expose:
           - "3002"
         environment:
-          - ENVIRONMENT=dev
-          - DB_CONNECT=mongodb://mern-mongo:27017/mern-mongo
-          - TOKEN_SECRET=abcdefg
+          ENVIRONMENT: dev
+          DB_CONNECT: mongodb://mern-mongo:27017/mern-mongo
+          CORS_ORIGIN: http://localhost:3000
+          # Override in a local .env / secret store for anything beyond local demos.
+          TOKEN_SECRET: ${TOKEN_SECRET:-local-dev-only-change-me-use-openssl-rand-hex-32}
 
 volumes:
     mern-mongo-data:

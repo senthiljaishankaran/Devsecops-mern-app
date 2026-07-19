@@ -1,8 +1,21 @@
-import { app } from './app';
+import { app, connectDatabase } from './app';
+import { assertTokenSecret } from './config/env';
 
-const PORT: number = 3002;
+const PORT = 3002;
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`App is running on port ${PORT}`);
-});
+const start = async () => {
+  try {
+    assertTokenSecret();
+    await connectDatabase();
+
+    app.listen(PORT, () => {
+      console.log(`App is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error('Failed to start the server.');
+    console.error(error);
+    process.exit(1);
+  }
+};
+
+void start();

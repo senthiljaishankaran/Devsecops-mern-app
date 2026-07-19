@@ -24,3 +24,18 @@ spec:
             cpu: "500m"
         ports:
         - containerPort: 3002
+        env:
+        - name: ENVIRONMENT
+          value: "dev"
+        - name: DB_CONNECT
+          valueFrom:
+            secretKeyRef:
+              name: mern-backend-secret
+              key: db_connect
+        - name: TOKEN_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: mern-backend-secret
+              key: token_secret
+        - name: CORS_ORIGIN
+          value: "http://localhost:3000"

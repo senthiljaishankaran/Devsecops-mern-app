@@ -7,7 +7,10 @@ const loginTests = () => {
     request(app)
       .post('/api/account/login')
       .send({})
-      .expect(403)
+      .expect(400)
+      .expect({
+        message: 'Invalid email or password.'
+      })
       .end(done);
   });
 
@@ -18,9 +21,9 @@ const loginTests = () => {
         email: testUser.email,
         password: ''
       })
-      .expect(403)
+      .expect(400)
       .expect({
-        message: '"password" is not allowed to be empty'
+        message: 'Invalid email or password.'
       })
       .end(done);
   });
@@ -32,7 +35,7 @@ const loginTests = () => {
         email: testUser.email,
         password: 'wrongPassword'
       })
-      .expect(403)
+      .expect(401)
       .expect({
         message: 'Email or password is wrong.'
       })

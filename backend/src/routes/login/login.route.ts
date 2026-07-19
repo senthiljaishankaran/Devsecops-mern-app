@@ -5,37 +5,37 @@ import jwt from 'jsonwebtoken';
 import { loginValidation } from '../../validation/fields.validation';
 import { User } from '../../models/user.model';
 import { CustomError } from '../../util/error/custom-error.class';
+import { assertTokenSecret } from '../../config/env';
+
+// Real bcrypt hash so compare cost matches the invalid-password path.
+const DUMMY_PASSWORD_HASH = '$2b$10$KV8M16XeDZ0QEbNDu4elSuZENRaosb.jwW9YDsikS2Kup.aA5bIve';
 
 const login = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const validation = loginValidation(req.body);
 
     if (validation.error) {
-      throw new CustomError(403, validation.error.details[0].message);
+      throw new CustomError(400, 'Invalid email or password.');
     }
 
     const user = await User.findOne({
       email: req.body.email
     });
 
-    if (!user) {
-      throw new CustomError(403, 'Email or password is wrong.');
+    const passwordHash = user?.password ?? DUMMY_PASSWORD_HASH;
+    const validPassword = await bcrypt.compare(req.body.password, passwordHash);
+
+    if (!user || !validPassword) {
+      throw new CustomError(401, 'Email or password is wrong.');
     }
 
-    const validPassword = await bcrypt.compare(req.body.password, user.password);
-
-    if (!validPassword) {
-      throw new CustomError(403, 'Email or password is wrong.');
-    }
-
-    const secret = process.env.TOKEN_SECRET;
-    if (!secret) {
-      throw new CustomError(500, 'TOKEN_SECRET is not configured');
-    }
-
+    const secret = assertTokenSecret();
     const token = jwt.sign({
       _id: user._id
-    }, secret, { expiresIn: '15m' });
+    }, secret, {
+      algorithm: 'HS256',
+      expiresIn: '15m'
+    });
 
     res.header('auth-token', token).status(200).send({});
   } catch (error) {

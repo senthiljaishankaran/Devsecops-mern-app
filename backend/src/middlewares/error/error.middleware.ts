@@ -6,7 +6,7 @@ const errorHandlerMiddleware = (error: CustomError | Error, req: Request, res: R
     return next(error);
   }
 
-  if (error.stack) {
+  if (error.stack && !(error instanceof CustomError && error.status < 500)) {
     console.error(error.stack);
   }
 

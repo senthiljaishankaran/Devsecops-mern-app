@@ -10,13 +10,16 @@ const userSchema = new Schema({
   email: {
     type: String,
     required: true,
+    unique: true,
+    lowercase: true,
+    trim: true,
     minlength: 6,
     maxlength: 255
   },
   password: {
     type: String,
     required: true,
-    minlength: 6,
+    minlength: 8,
     maxlength: 1024
   },
   signupDate: {
