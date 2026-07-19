@@ -19,7 +19,10 @@ services:
         ports:
           - "3000:3000"
         environment:
-          - VITE_API_HOSTNAME=http://localhost:3002
+          VITE_API_HOSTNAME: ""
+          VITE_API_PROXY_TARGET: http://mern-backend:3002
+        depends_on:
+          - mern-backend
     mern-backend:
         container_name: mern-backend
         image: mern-backend:1.0
@@ -28,8 +31,10 @@ services:
         depends_on:
           mern-mongo:
             condition: service_healthy
-        ports:
-          - "3002:3002"
+        # Reachable on the Docker network as mern-backend:3002.
+        # The frontend Vite proxy forwards browser /api calls there.
+        expose:
+          - "3002"
         environment:
           - ENVIRONMENT=dev
           - DB_CONNECT=mongodb://mern-mongo:27017/mern-mongo
