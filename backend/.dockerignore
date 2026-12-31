@@ -1,8 +1,21 @@
+# secrets
 .env
 .env.*
 !.env.template
+ 
+# build output / deps are produced inside the image
 node_modules
 dist
 coverage
+ 
+# not needed to build or run
+test
+jest.config.js
+.eslintrc.json
+*.md
 *.log
+*.yml
+Dockerfile
+.dockerignore
 .git
+ 

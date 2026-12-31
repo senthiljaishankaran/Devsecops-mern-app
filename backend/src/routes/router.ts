@@ -8,6 +8,11 @@ import { authRateLimiter } from '../middlewares/rate-limit/auth-rate-limit.middl
 
 const router = express.Router();
 
+// Liveness probe for Docker / load balancers. No auth, no rate limit, no DB call.
+router.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 router.get('/profile', validateToken, getProfile);
 router.put('/profile', validateToken, updateProfile);
 router.post('/account/login', authRateLimiter, login);

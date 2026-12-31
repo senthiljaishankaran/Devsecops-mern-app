@@ -1,3 +1,5 @@
+import request from 'supertest';
+import { app } from '../src/app';
 import { dbConnect, dbClose, dbClear } from './test-util/db-handler';
 import { loginTests } from './routes/login.route.spec';
 import { signupTests } from './routes/signup.route.spec';
@@ -15,3 +17,9 @@ afterAll(async () => {
 describe('/api/account/signup', signupTests);
 describe('/api/account/login', loginTests);
 describe('/api/profile', profileTests);
+
+describe('/api/health', () => {
+  it('should report ok without authentication', async () => {
+    await request(app).get('/api/health').expect(200).expect({ status: 'ok' });
+  });
+});

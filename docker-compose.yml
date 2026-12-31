@@ -1,10 +1,65 @@
+# services:
+#     cloud-scaffold-mongo:
+#         container_name: cloud-scaffold-mongo
+#         image: mongo:7.0
+#         volumes:
+#           - cloud-scaffold-mongo-data:/data/db
+#         # Not published to the host — reach Mongo only from the Docker network.
+#         expose:
+#           - "27017"
+#         healthcheck:
+#           test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+#           interval: 10s
+#           timeout: 5s
+#           retries: 5
+#     cloud-scaffold-frontend:
+#         container_name: cloud-scaffold-frontend
+#         image: cloud-scaffold-frontend:1.0
+#         restart: always
+#         build:
+#           context: ./frontend
+#           args:
+#             # Set to "true" when your network does not intercept TLS.
+#             NPM_STRICT_SSL: "false"
+#         ports:
+#           - "3000:3000"
+#         environment:
+#           VITE_API_HOSTNAME: ""
+#           VITE_API_PROXY_TARGET: http://cloud-scaffold-backend:3002
+#         depends_on:
+#           - cloud-scaffold-backend
+#     cloud-scaffold-backend:
+#         container_name: cloud-scaffold-backend
+#         image: cloud-scaffold-backend:1.0
+#         restart: always
+#         build:
+#           context: ./backend
+#           args:
+#             NPM_STRICT_SSL: "false"
+#         depends_on:
+#           cloud-scaffold-mongo:
+#             condition: service_healthy
+#         expose:
+#           - "3002"
+#         environment:
+#           ENVIRONMENT: dev
+#           DB_CONNECT: mongodb://cloud-scaffold-mongo:27017/cloud-scaffold-mongo
+#           CORS_ORIGIN: http://localhost:3000
+#           # Override in a local .env / secret store for anything beyond local demos.
+#           TOKEN_SECRET: ${TOKEN_SECRET:-local-dev-only-change-me-use-openssl-rand-hex-32}
+
+# volumes:
+#     cloud-scaffold-mongo-data:
+
+
 services:
     cloud-scaffold-mongo:
         container_name: cloud-scaffold-mongo
         image: mongo:7.0
+        restart: unless-stopped
         volumes:
           - cloud-scaffold-mongo-data:/data/db
-        # Not published to the host — reach Mongo only from the Docker network.
+        # Not published to the host - reach Mongo only from the Docker network.
         expose:
           - "27017"
         healthcheck:
@@ -12,30 +67,16 @@ services:
           interval: 10s
           timeout: 5s
           retries: 5
-    cloud-scaffold-frontend:
-        container_name: cloud-scaffold-frontend
-        image: cloud-scaffold-frontend:1.0
-        restart: always
-        build:
-          context: ./frontend
-          args:
-            # Set to "true" when your network does not intercept TLS.
-            NPM_STRICT_SSL: "false"
-        ports:
-          - "3000:3000"
-        environment:
-          VITE_API_HOSTNAME: ""
-          VITE_API_PROXY_TARGET: http://cloud-scaffold-backend:3002
-        depends_on:
-          - cloud-scaffold-backend
+
     cloud-scaffold-backend:
         container_name: cloud-scaffold-backend
-        image: cloud-scaffold-backend:1.0
-        restart: always
+        image: cloud-scaffold-backend:2.0
+        restart: unless-stopped
         build:
           context: ./backend
           args:
-            NPM_STRICT_SSL: "false"
+            # TLS verification stays ON unless you set NPM_STRICT_SSL=false in your local .env
+            NPM_STRICT_SSL: ${NPM_STRICT_SSL:-true}
         depends_on:
           cloud-scaffold-mongo:
             condition: service_healthy
@@ -45,8 +86,41 @@ services:
           ENVIRONMENT: dev
           DB_CONNECT: mongodb://cloud-scaffold-mongo:27017/cloud-scaffold-mongo
           CORS_ORIGIN: http://localhost:3000
-          # Override in a local .env / secret store for anything beyond local demos.
-          TOKEN_SECRET: ${TOKEN_SECRET:-local-dev-only-change-me-use-openssl-rand-hex-32}
+          # One proxy (the frontend's nginx) sits in front of the API
+          TRUST_PROXY_HOPS: "1"
+          # Required: set it in the root .env (see .env.example). No weak fallback on purpose.
+          TOKEN_SECRET: "${TOKEN_SECRET:?Set TOKEN_SECRET in .env (generate one with openssl rand -hex 32)}"
+        # The image already has a HEALTHCHECK (GET /api/health); no need to repeat it here.
+        cap_drop:
+          - ALL
+        security_opt:
+          - no-new-privileges:true
+        read_only: true
+        tmpfs:
+          - /tmp
+
+    cloud-scaffold-frontend:
+        container_name: cloud-scaffold-frontend
+        image: cloud-scaffold-frontend:2.0
+        restart: unless-stopped
+        build:
+          context: ./frontend
+          args:
+            NPM_STRICT_SSL: ${NPM_STRICT_SSL:-true}
+            # Empty = browser calls /api on the same origin; nginx forwards it to the backend
+            VITE_API_HOSTNAME: ""
+        ports:
+          - "3000:8080"
+        environment:
+          BACKEND_HOST: cloud-scaffold-backend
+          BACKEND_PORT: "3002"
+        depends_on:
+          cloud-scaffold-backend:
+            condition: service_healthy
+        cap_drop:
+          - ALL
+        security_opt:
+          - no-new-privileges:true
 
 volumes:
     cloud-scaffold-mongo-data:

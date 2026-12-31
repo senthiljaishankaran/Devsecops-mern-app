@@ -11,6 +11,13 @@ dotenv.config();
 
 const app = express();
 
+// Behind a reverse proxy (nginx, later an ALB) every request would appear to come from the proxy's IP,
+// so the rate limiter would share one bucket for all users. TRUST_PROXY_HOPS = number of proxies in front.
+const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS ?? '0', 10);
+if (Number.isInteger(trustProxyHops) && trustProxyHops > 0) {
+  app.set('trust proxy', trustProxyHops);
+}
+
 const corsOptions: CorsOptions = {
   origin: getCorsOrigins(),
   exposedHeaders: ['auth-token']
